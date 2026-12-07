@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#060705" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Aqilli Uy" />
+  <title>Aqilli Uy — Zigbee 3.0 &amp; AI</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-tab="home" data-theme="gold" data-presence="home">
+
+  <!-- Dinamik OLED atmosfera nurlari -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="amb-orb amb-a"></div>
+    <div class="amb-orb amb-b"></div>
+    <div class="amb-orb amb-alert"></div>
+  </div>
+
+  <!-- Ilova asosiy qobig'i: Desktop (chap rail + markaz + o'ng panel) / Mobil (bitta ustun + suzuvchi dock) -->
+  <div class="app-frame">
+
+    <!-- DESKTOP CHAP VERTIKAL ICON RAIL (Homesync uslubi) -->
+    <aside class="desktop-rail" aria-label="Asosiy menyu">
+      <div class="rail-brand" data-tab-go="home" title="Aqilli Uy">
+        <svg viewBox="0 0 28 28" width="22" height="22" fill="none" aria-hidden="true">
+          <path d="M14 2.5L24.5 8.5V19.5L14 25.5L3.5 19.5V8.5L14 2.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M9.5 15L14 11L18.5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="14" cy="17.8" r="1.6" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <nav class="rail-nav">
+        <button type="button" class="rail-btn is-active" data-tab-go="home" title="Uy (3D)" aria-label="Uy">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.8V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.8"/><path d="M9.5 21v-6h5v6"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tab-go="rooms" title="Xonalar va ssenariylar" aria-label="Xonalar">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tab-go="stats" title="Energiya va statistika" aria-label="Statistika">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13H12l-1 9 8.5-11H12l1-9z"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tab-go="ai" title="AI Yordamchi" aria-label="AI">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tab-go="security" title="Xavfsizlik va Zigbee Mesh" aria-label="Xavfsizlik">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.5 3.1v5.6c0 5.1-3.2 8.9-7.5 10.2-4.3-1.3-7.5-5.1-7.5-10.2V5.9L12 2.8z"/><path d="M9.2 12.2l1.9 1.9 3.8-4"/></svg>
+        </button>
+        <button type="button" class="rail-btn" id="rail-voice-btn" title="Ovozli AI (Tinglash)" aria-label="Ovozli AI">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 12v0"/><path d="M8 8v8"/><path d="M12 5v14"/><path d="M16 9v6"/><path d="M20 12v0"/></svg>
+        </button>
+      </nav>
+
+      <div class="rail-foot">
+        <button type="button" class="rail-btn" data-action="cycle-theme" title="Mavzu: Oltin / Moviy / Tong" aria-label="Mavzu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-action="open-settings" title="Sozlamalar" aria-label="Sozlamalar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MARKAZIY ASOSIY MAYDON -->
+    <main class="main-stage">
+
+      <!-- Yuqori sarlavha paneli -->
+      <header class="topbar">
+        <div class="brand-lockup" data-tab-go="home">
+          <div class="brand-avatar" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="18" height="18" fill="none">
+              <path d="M14 2.5L24.5 8.5V19.5L14 25.5L3.5 19.5V8.5L14 2.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M9.5 15L14 11L18.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="14" cy="18" r="1.6" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <div class="brand-title">Aqilli Uy <span class="brand-badge">Zigbee 3.0</span></div>
+            <div class="brand-sub" id="brand-date">7-dekabr · 10 ta qurilma</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span class="conn-pill is-live" id="conn-pill" title="Ulanish holati">
+            <span class="conn-dot"></span>
+            <span id="conn-label">Jonli</span>
+          </span>
+          <button type="button" class="icon-btn" id="btn-theme" data-action="cycle-theme" title="Mavzuni almashtirish" aria-label="Mavzu">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btn-bell" data-action="open-log" title="Hodisalar jurnali" aria-label="Bildirishnomalar">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="bell-badge" id="bell-badge" hidden>0</span>
+          </button>
+          <button type="button" class="icon-btn" id="btn-settings" data-action="open-settings" title="Sozlamalar" aria-label="Sozlamalar">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ======================== TAB 1: UY (BOSH SAHIFA) ======================== -->
+      <section class="pane" data-pane="home">
+
+        <!-- Yorqin oltin pastki chiziqli holat / AI ogohlantirish banneri (Mobil + Alert) -->
+        <div class="rim-banner" id="rim-banner" role="button" tabindex="0">
+          <div class="rim-banner-head">
+            <span class="rim-banner-kicker" id="banner-kicker">Uy holati</span>
+            <span class="rim-pill" id="banner-pill">Xavfsiz</span>
+          </div>
+          <p class="rim-banner-text" id="banner-text">Barcha tizimlar me'yorda. 6 ta qurilma faol, harorat 22.4°C.</p>
+          <div class="rim-banner-actions" id="banner-actions" hidden>
+            <button type="button" class="btn-xs-danger" id="btn-clear-alert">Tasdiqlash</button>
+            <button type="button" class="btn-xs-ghost" data-tab-go="security">Xavfsizlik</button>
+          </div>
+        </div>
+
+        <!-- 3D IZOMETRIK VILLA SAHNASI (Desktopda bosh qahramon, mobilda ixcham interaktiv 3D uy) -->
+        <div class="villa-stage" id="villa-stage">
+          <div class="villa-aura" aria-hidden="true"></div>
+          <div class="villa-hud-top">
+            <div class="villa-chip"><span class="dot-emerald"></span><span id="hud-mode">Uyda rejimi</span></div>
+            <div class="villa-metrics">
+              <span id="hud-temp">22.4°C</span>
+              <i></i>
+              <span id="hud-hum">48%</span>
+              <i></i>
+              <span id="hud-power">342 W</span>
+            </div>
+          </div>
+
+          <div class="villa-canvas">
+            <img src="assets/house_3d.webp" data-asset="house" alt="Aqilli Uy 3D modeli" class="villa-img" id="villa-img" />
+            <!-- 5 ta interaktiv xona nuqtasi -->
+            <button type="button" class="villa-pin" data-pin-room="bedroom" style="left: 31%; top: 37%;" aria-label="Yotoqxona">
+              <span class="pin-pulse"></span><span class="pin-dot"></span>
+              <span class="pin-tag"><strong>Yotoqxona</strong><em data-pin-meta="bedroom">22.4°</em></span>
+            </button>
+            <button type="button" class="villa-pin" data-pin-room="study" style="left: 55%; top: 31%;" aria-label="Ish xonasi">
+              <span class="pin-pulse"></span><span class="pin-dot"></span>
+              <span class="pin-tag"><strong>Ish xonasi</strong><em data-pin-meta="study">128 W</em></span>
+            </button>
+            <button type="button" class="villa-pin" data-pin-room="kitchen" style="left: 25%; top: 57%;" aria-label="Oshxona">
+              <span class="pin-pulse"></span><span class="pin-dot"></span>
+              <span class="pin-tag"><strong>Oshxona</strong><em data-pin-meta="kitchen">64%</em></span>
+            </button>
+            <button type="button" class="villa-pin" data-pin-room="hall" style="left: 43%; top: 58%;" aria-label="Koridor">
+              <span class="pin-pulse"></span><span class="pin-dot"></span>
+              <span class="pin-tag"><strong>Koridor</strong><em data-pin-meta="hall">Tinch</em></span>
+            </button>
+            <button type="button" class="villa-pin is-selected" data-pin-room="living" style="left: 65%; top: 61%;" aria-label="Yashash xonasi">
+              <span class="pin-pulse"></span><span class="pin-dot"></span>
+              <span class="pin-tag"><strong>Zal</strong><em data-pin-meta="living">78%</em></span>
+            </button>
+          </div>
+
+          <!-- Desktop pastki presence / oilaviy status pill qatori (Homesync uslubi) -->
+          <div class="villa-bottom-bar" id="villa-bottom-bar"></div>
+        </div>
+
+        <!-- 3 ta ixcham rejim kvadrat tugmasi (image-2 uslubi) -->
+        <div class="mode-tiles" id="mode-tiles" role="group" aria-label="Hozirlik rejimi">
+          <button type="button" class="mode-tile is-active" data-presence-set="home">
+            <span class="mode-tile-box">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.8V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.8"/></svg>
+            </span>
+            <span class="mode-tile-lbl">Uyda</span>
+          </button>
+          <button type="button" class="mode-tile" data-presence-set="away">
+            <span class="mode-tile-box">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.5 3.1v5.6c0 5.1-3.2 8.9-7.5 10.2-4.3-1.3-7.5-5.1-7.5-10.2V5.9L12 2.8z"/><path d="M9.5 12l1.8 1.8 3.5-3.6"/></svg>
+            </span>
+            <span class="mode-tile-lbl">Tashqarida</span>
+          </button>
+          <button type="button" class="mode-tile" data-presence-set="night">
+            <span class="mode-tile-box">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            </span>
+            <span class="mode-tile-lbl">Tunda</span>
+          </button>
+          <button type="button" class="mode-tile" data-scene-run="cinema">
+            <span class="mode-tile-box">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="12" rx="2.2"/><path d="M8 20h8M12 17v3"/></svg>
+            </span>
+            <span class="mode-tile-lbl">Kino</span>
+          </button>
+        </div>
+
+        <!-- Xona tezkor filtri + barcha 3D qurilma kartalari -->
+        <div class="sec-head">
+          <h2 class="sec-title">Asosiy qurilmalar</h2>
+          <button type="button" class="sec-link" data-tab-go="rooms">Barcha xonalar ›</button>
+        </div>
+
+        <!-- 2x2 (desktopda 4 ustun) Luks 3D Hardware Product Cards (image-2 uslubi!) -->
+        <div class="product-grid" id="product-grid"></div>
+
+        <!-- Televizor + Pardalar + Qo'shimcha chiroqlar -->
+        <div class="sec-head sec-head-gap">
+          <h2 class="sec-title">Media va pardalar</h2>
+          <div class="inline-mini-actions">
+            <button type="button" class="chip-act" data-scene-run="open_curtains">Pardalarni och</button>
+            <button type="button" class="chip-act" data-scene-run="all_lights_off">Chiroqlar OFF</button>
+          </div>
+        </div>
+        <div class="wide-devices-grid" id="wide-devices-grid"></div>
+
+      </section>
+
+      <!-- ======================== TAB 2: XONALAR & SSENARIYLAR ======================== -->
+      <section class="pane" data-pane="rooms">
+        <div class="sub-seg" id="rooms-seg">
+          <button type="button" class="sub-seg-btn is-active" data-rooms-view="list">Xonalar (5)</button>
+          <button type="button" class="sub-seg-btn" data-rooms-view="scenes">Ssenariylar (5)</button>
+        </div>
+
+        <div id="rooms-list-wrap">
+          <div class="room-photo-list" id="room-photo-list"></div>
+          <div class="room-detail-panel" id="room-detail-panel"></div>
+        </div>
+
+        <div id="rooms-scenes-wrap" hidden>
+          <div class="scene-hero-card">
+            <img src="assets/house_3d.webp" data-asset="house" alt="Aqilli ssenariylar" class="scene-hero-img" />
+            <div class="scene-hero-copy">
+              <span class="rim-pill">Avtomatlashtirish</span>
+              <h3>Aqilli ssenariylar</h3>
+              <p>Bir tegishda butun uy yoritish, parda va xavfsizlik holatini sozlang.</p>
+            </div>
+          </div>
+          <div class="scene-list" id="scene-list"></div>
+        </div>
+      </section>
+
+      <!-- ======================== TAB 3: STATISTIKA & ENERGIYA (image-3 uslubi) ======================== -->
+      <section class="pane" data-pane="stats">
+        <div class="stats-period-row" id="stats-periods">
+          <button type="button" class="period-btn is-active" data-period="day">Bugun</button>
+          <button type="button" class="period-btn" data-period="week">Hafta</button>
+          <button type="button" class="period-btn" data-period="month">Oy</button>
+          <button type="button" class="period-btn" data-period="year">Yil</button>
+        </div>
+
+        <div class="stats-top-grid">
+          <!-- Jonli yarim-doira Arc Gauge kartasi -->
+          <div class="stat-card gauge-card">
+            <div class="stat-card-head">
+              <div>
+                <div class="stat-kicker">Jonli yuklama</div>
+                <div class="stat-sub" id="gauge-sub">sensor_power · LQI 238</div>
+              </div>
+              <span class="live-badge"><span class="live-dot"></span>Jonli</span>
+            </div>
+            <div class="gauge-wrap" id="power-gauge-wrap"></div>
+            <div class="gauge-mini-row">
+              <div class="gmini">
+                <span class="gmini-lbl">Joriy quvvat</span>
+                <strong class="gmini-val" id="gmini-watts">342 W</strong>
+              </div>
+              <div class="gmini">
+                <span class="gmini-lbl">Tejamkorlik</span>
+                <strong class="gmini-val is-good" id="gmini-save">−18%</strong>
+              </div>
+              <div class="gmini">
+                <span class="gmini-lbl">Oylik prognoz</span>
+                <strong class="gmini-val" id="gmini-est">145 kWh</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ko'p rangli Donut taqsimot kartasi (image-3 markaz ekrani) -->
+          <div class="stat-card donut-card">
+            <div class="stat-card-head">
+              <div>
+                <div class="stat-kicker" id="donut-title">Bugungi sarf</div>
+                <div class="stat-sub">Toifalar bo'yicha ulush</div>
+              </div>
+            </div>
+            <div class="donut-wrap" id="donut-chart-wrap"></div>
+            <div class="donut-legend" id="donut-legend"></div>
+          </div>
+        </div>
+
+        <!-- Bar chart + Aqlli tavsiyalar -->
+        <div class="stat-card bar-card">
+          <div class="stat-card-head">
+            <div>
+              <div class="stat-kicker">Energiya dinamikasi</div>
+              <div class="stat-big-num" id="bar-total">4.86 kWh</div>
+            </div>
+            <span class="trend-pill" id="bar-trend">↓ 14% o'tgan davrdan</span>
+          </div>
+          <div class="bar-chart" id="bar-chart"></div>
+        </div>
+
+        <!-- Qurilmalar bo'yicha sarf ro'yxati -->
+        <div class="sec-head sec-head-gap">
+          <h2 class="sec-title">Eng ko'p sarf</h2>
+          <span class="sec-muted">Jonli boshqaruv</span>
+        </div>
+        <div class="usage-rows" id="usage-rows"></div>
+
+        <!-- AI aqlli tavsiyalar -->
+        <div class="sec-head sec-head-gap">
+          <h2 class="sec-title">Aqlli tavsiyalar</h2>
+        </div>
+        <div class="insights-grid" id="insights-grid"></div>
+      </section>
+
+      <!-- ======================== TAB 4: AI YORDAMCHI (image-2 markaz + o'ng) ======================== -->
+      <section class="pane" data-pane="ai">
+        <!-- Qatlamli 3D insight / hisobot kartalari steki -->
+        <div class="ai-deck-wrap">
+          <div class="ai-deck" id="ai-deck"></div>
+          <div class="ai-deck-bar">
+            <span class="deck-hint">Keyingi karta uchun bosing</span>
+            <button type="button" class="chip-act" id="btn-refresh-report">Hisobotni yangilash</button>
+          </div>
+        </div>
+
+        <!-- Markaziy yorqin oltin pastki nurli Mikrofon Halqasi (image-2!) -->
+        <div class="ai-mic-stage" id="ai-mic-stage">
+          <button type="button" class="mic-orb-btn" id="btn-open-voice" aria-label="Ovozli AI yordamchini ishga tushirish">
+            <span class="mic-orb-glow" aria-hidden="true"></span>
+            <span class="mic-orb-ring" aria-hidden="true"></span>
+            <span class="mic-orb-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor" fill-opacity="0.18"/>
+                <path d="M5 11a7 7 0 0 0 14 0"/>
+                <path d="M12 18v3.5"/>
+                <path d="M8.5 21.5h7"/>
+              </svg>
+            </span>
+          </button>
+          <div class="mic-caption">Gapirish uchun bosing · <span>uz-UZ</span></div>
+        </div>
+
+        <!-- Gibrid Chat tarixi -->
+        <div class="chat-panel">
+          <div class="chat-panel-head">
+            <span class="chat-engine-info"><span class="dot-emerald"></span>Qoidalar (0 ms) + Ollama <code>qwen2.5:3b</code></span>
+            <button type="button" class="tts-pill is-on" id="btn-tts-toggle" title="Ovozli javob">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>
+              <span>Ovoz</span>
+            </button>
+          </div>
+          <div class="chat-messages" id="chat-messages"></div>
+          <div class="chat-prompts" id="chat-prompts">
+            <button type="button" class="prompt-card" data-chat-send="pardani yop va chiroqni o'chir">
+              <strong>Parda va chiroq</strong>
+              <span>Ikkisini ham yopish</span>
+            </button>
+            <button type="button" class="prompt-card" data-chat-send="пардани ярмига оч">
+              <strong>Pardani yarmiga</strong>
+              <span>Kirillcha sinov (50%)</span>
+            </button>
+            <button type="button" class="prompt-card" data-chat-send="uy holati qanday?">
+              <strong>Uy holati qanday?</strong>
+              <span>Ollama savol (xavfsiz)</span>
+            </button>
+            <button type="button" class="prompt-card" data-chat-send="televizor ovozini 35 qil">
+              <strong>TV ovozi 35</strong>
+              <span>Tezkor raqamli buyruq</span>
+            </button>
+          </div>
+          <form class="chat-composer" id="chat-form" autocomplete="off">
+            <button type="button" class="comp-plus" id="btn-chat-report" title="AI kunlik hisobot">+</button>
+            <input type="text" id="chat-input" class="comp-input" placeholder="Istalgan narsa so'rang (lotin / kirill)..." />
+            <button type="submit" class="comp-send" aria-label="Yuborish">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 5l7 7-7 7"/></svg>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ======================== TAB 5: XAVFSIZLIK, MESH & JURNAL ======================== -->
+      <section class="pane" data-pane="security">
+        <div class="sub-seg" id="sec-seg">
+          <button type="button" class="sub-seg-btn is-active" data-sec-view="shield">Xavfsizlik</button>
+          <button type="button" class="sub-seg-btn" data-sec-view="mesh">Zigbee Mesh</button>
+          <button type="button" class="sub-seg-btn" data-sec-view="log">Jurnal <span class="seg-count" id="log-count">0</span></button>
+        </div>
+
+        <!-- 5A. Xavfsizlik qalqoni (image-4 uslubi) -->
+        <div id="sec-shield-wrap">
+          <div class="shield-hero" id="shield-hero">
+            <div class="shield-glow" aria-hidden="true"></div>
+            <div class="shield-emblem" id="shield-emblem">
+              <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M24 5L40 11.5V23c0 10.6-6.8 18.4-16 21-9.2-2.6-16-10.4-16-21V11.5L24 5z" fill="currentColor" fill-opacity="0.16"/>
+                <path d="M17.5 24.5l4.4 4.4 8.8-9.2"/>
+              </svg>
+            </div>
+            <h3 class="shield-title" id="shield-title">To'liq xavfsizlik</h3>
+            <p class="shield-sub" id="shield-sub">Hech qanday xavf aniqlanmadi · 10/10 tugun aloqada</p>
+            <button type="button" class="shield-cta" id="btn-test-motion">Harakat testini sinash</button>
+          </div>
+
+          <div class="cam-grid" id="cam-grid"></div>
+
+          <div class="sec-quick-row">
+            <button type="button" class="sec-qbtn" id="btn-q-alert">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+              <span>Signal testi</span>
+            </button>
+            <button type="button" class="sec-qbtn" data-presence-set="away">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <span>Qo'riqlash</span>
+            </button>
+            <button type="button" class="sec-qbtn" id="btn-q-permit">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="2.5"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.4 4.6a10.5 10.5 0 0 1 0 14.8M4.6 19.4a10.5 10.5 0 0 1 0-14.8"/></svg>
+              <span>Permit Join</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5B. Zigbee 3.0 Mesh topologiyasi -->
+        <div id="sec-mesh-wrap" hidden>
+          <div class="mesh-card">
+            <div class="mesh-head">
+              <div>
+                <div class="stat-kicker">Zigbee 3.0 Mesh · Kanal 15</div>
+                <div class="stat-sub">PAN ID 0x1A62 · CC2652P koordinator</div>
+              </div>
+              <button type="button" class="permit-btn" id="btn-permit-join">
+                <span class="permit-dot"></span>
+                <span id="permit-label">Qurilma ulash</span>
+              </button>
+            </div>
+            <div class="mesh-radar" id="mesh-radar">
+              <div class="mesh-sweep" aria-hidden="true"></div>
+              <svg id="mesh-svg" viewBox="0 0 560 320" role="img" aria-label="Zigbee tarmoq xaritasi"></svg>
+            </div>
+            <div class="mesh-legend">
+              <span><i class="leg-c"></i>Koordinator</span>
+              <span><i class="leg-r"></i>Router (220V)</span>
+              <span><i class="leg-e"></i>Sensor (Batareya)</span>
+              <span><i class="leg-i"></i>IR Ko'prik</span>
+            </div>
+          </div>
+          <div class="mesh-nodes-list" id="mesh-nodes-list"></div>
+        </div>
+
+        <!-- 5C. Hodisalar jurnali -->
+        <div id="sec-log-wrap" hidden>
+          <div class="log-filters" id="log-filters">
+            <button type="button" class="lf-btn is-active" data-log-cat="all">Hammasi</button>
+            <button type="button" class="lf-btn" data-log-cat="command">Buyruq</button>
+            <button type="button" class="lf-btn" data-log-cat="sensor">Sensor</button>
+            <button type="button" class="lf-btn" data-log-cat="ai">AI</button>
+            <button type="button" class="lf-btn" data-log-cat="alert">Xavf</button>
+          </div>
+          <div class="log-list" id="log-list"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- DESKTOP O'NG PANEL (Homesync uslubi: jonli xona foto + 3D quyoshli iqlim + tezkor AI) -->
+    <aside class="desktop-aside" aria-label="Tezkor nazorat paneli">
+
+      <!-- 1. Tanlangan xona jonli foto kartasi -->
+      <div class="aside-card room-spot-card" id="aside-room-card"></div>
+
+      <!-- 2. Iqlim & 3D Quyosh sferasi kartasi (image-1 uslubi!) -->
+      <div class="aside-card weather-card">
+        <div class="wc-head">
+          <div class="wc-title-grp">
+            <span class="wc-dot"></span>
+            <div>
+              <div class="wc-name">Uy iqlimi</div>
+              <div class="wc-sub">Toshkent · Yotoqxona</div>
+            </div>
+          </div>
+          <label class="gold-switch" title="Avto-parda iqlim rejimi">
+            <input type="checkbox" id="auto-climate-toggle" checked />
+            <span class="gold-track"></span>
+          </label>
+        </div>
+
+        <div class="wc-seg" id="wc-seg">
+          <button type="button" class="wc-seg-btn is-active" data-wc="day">Bugun</button>
+          <button type="button" class="wc-seg-btn" data-wc="week">Hafta</button>
+        </div>
+
+        <div class="wc-body" id="wc-day-body">
+          <div class="wc-temp-col">
+            <span class="wc-kicker">Ichki harorat</span>
+            <div class="wc-temp" id="wc-temp">22.4° C</div>
+            <span class="wc-cond" id="wc-cond">Namlik 48% · Qulay</span>
+          </div>
+          <div class="wc-orb-wrap">
+            <img src="assets/sun_orb.webp" data-asset="sunOrb" alt="Quyosh" class="wc-sun-orb" />
+          </div>
+        </div>
+
+        <div class="wc-week" id="wc-week-body" hidden>
+          <div class="wk-item"><span>Du</span><strong>22°</strong></div>
+          <div class="wk-item"><span>Se</span><strong>21°</strong></div>
+          <div class="wk-item"><span>Ch</span><strong>23°</strong></div>
+          <div class="wk-item is-today"><span>Pa</span><strong>22°</strong></div>
+          <div class="wk-item"><span>Ju</span><strong>20°</strong></div>
+          <div class="wk-item"><span>Sh</span><strong>21°</strong></div>
+        </div>
+
+        <p class="wc-foot" id="wc-tip">Iqlim me'yorida. Kechqurun pardalarni yopib, iliq chiroqni 60% ga tushiring.</p>
+      </div>
+
+      <!-- 3. Tezkor AI Ovozli Yordamchi kartasi -->
+      <div class="aside-card mini-ai-card">
+        <div class="mini-ai-top">
+          <button type="button" class="mini-orb-trigger" id="aside-voice-btn" title="Ovozli AI ni ochish">
+            <img src="assets/ai_orb.webp" data-asset="aiOrb" alt="AI Orb" />
+          </button>
+          <div class="mini-ai-copy">
+            <div class="mini-ai-title">AI Yordamchi</div>
+            <div class="mini-ai-msg" id="aside-ai-msg">Tayyor. Buyruq bering yoki gapiring.</div>
+          </div>
+        </div>
+        <form class="mini-ai-form" id="aside-chat-form" autocomplete="off">
+          <input type="text" id="aside-chat-input" placeholder="Masalan: pardani yop..." />
+          <button type="submit" aria-label="Yuborish">→</button>
+        </form>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <!-- MOBIL SUZUVCHI PASTKI NAVIGATSIYA (markaziy yorqin AI mikrofon tugmasi bilan!) -->
+  <nav class="mobile-dock" aria-label="Mobil navigatsiya">
+    <button type="button" class="dock-btn is-active" data-tab-go="home">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.8V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.8"/></svg>
+      <span>Uy</span>
+    </button>
+    <button type="button" class="dock-btn" data-tab-go="rooms">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+      <span>Xonalar</span>
+    </button>
+    <button type="button" class="dock-mic" id="dock-ai-btn" data-tab-go="ai" aria-label="AI Yordamchi">
+      <span class="dock-mic-ring" aria-hidden="true"></span>
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0"/><path d="M12 17.5V21"/></svg>
+    </button>
+    <button type="button" class="dock-btn" data-tab-go="stats">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>Energiya</span>
+    </button>
+    <button type="button" class="dock-btn" data-tab-go="security">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.5 3.1v5.6c0 5.1-3.2 8.9-7.5 10.2-4.3-1.3-7.5-5.1-7.5-10.2V5.9L12 2.8z"/></svg>
+      <span>Tarmoq</span>
+    </button>
+  </nav>
+
+  <!-- TO'LIQ EKRANLI JONLI OLTIN AI OVOZ ORB OYNASI (image-2 o'ng ekran!) -->
+  <div class="voice-overlay" id="voice-overlay" hidden aria-modal="true" role="dialog" aria-label="Ovozli AI yordamchi">
+    <div class="voice-aura" aria-hidden="true"></div>
+    <div class="voice-top">
+      <span class="rim-pill">Aqilli Uy AI · uz-UZ</span>
+    </div>
+    <div class="voice-center">
+      <div class="voice-orb-stage" id="voice-orb-stage">
+        <div class="voice-halo"></div>
+        <img src="assets/ai_orb.webp" data-asset="aiOrb" alt="AI Ovoz Sferasi" class="voice-orb-img" />
+        <div class="voice-wave" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+      <div class="voice-status" id="voice-status">Tinglamoqda...</div>
+      <div class="voice-reply" id="voice-reply">O'zbek tilida buyruq ayting yoki pastdan tanlang</div>
+      <div class="voice-demo-chips">
+        <button type="button" data-voice-demo="pardani yarmiga och">«Pardani yarmiga och»</button>
+        <button type="button" data-voice-demo="chiroqni 40 foizga qo'y">«Chiroqni 40% qil»</button>
+        <button type="button" data-voice-demo="uy holati qanday?">«Uy holati qanday?»</button>
+        <button type="button" data-voice-demo="tungi rejim">«Tungi rejim»</button>
+      </div>
+    </div>
+    <div class="voice-controls">
+      <button type="button" class="vc-btn is-gold" id="voice-toggle-btn" title="Qayta tinglash" aria-label="Tinglash">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0"/><path d="M12 17.5V21"/></svg>
+      </button>
+      <button type="button" class="vc-btn" id="voice-close-btn" title="Yopish" aria-label="Yopish">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- UNIVERSAL BOTTOM SHEET / MODAL -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+  <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-grab" id="sheet-grab"><span></span></div>
+    <div class="sheet-head">
+      <div>
+        <h3 class="sheet-title" id="sheet-title">Qurilma</h3>
+        <div class="sheet-sub" id="sheet-sub"></div>
+      </div>
+      <button type="button" class="sheet-close" id="sheet-close" aria-label="Yopish">✕</button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+
+  <!-- TOAST XABARLAR -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
