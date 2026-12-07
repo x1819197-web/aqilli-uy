@@ -1,0 +1,20 @@
+{
+  "name": "Aqilli Uy 3.0 — Zigbee Smart Home",
+  "short_name": "Aqilli Uy",
+  "description": "Lokal Zigbee 3.0 smart-home boshqaruv va o'zbekcha hibrid AI tizimi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050605",
+  "theme_color": "#050605",
+  "lang": "uz",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

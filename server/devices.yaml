@@ -1,0 +1,168 @@
+# «Aqilli Uy» — Zigbee qurilmalar reyestri
+# id = zigbee2mqtt friendly_name bilan bir xil bo'lishi kerak
+
+network:
+  channel: 15
+  pan_id: "0x1A62"
+  coordinator: "SONOFF ZBDongle-E (Simulyator)"
+
+rooms:
+  - id: living
+    name: Yashash xonasi
+    short: Yashash
+  - id: bedroom
+    name: Yotoqxona
+    short: Yotoqxona
+  - id: kitchen
+    name: Oshxona
+    short: Oshxona
+  - id: hall
+    name: Koridor
+    short: Koridor
+  - id: study
+    name: Ish xonasi
+    short: Ish xonasi
+
+devices:
+  - id: curtain_living
+    name: Mehmonxona pardasi
+    type: cover
+    room: living
+    role: router
+    parent: coordinator
+    model: "Aqara Roller / Tuya TS0601"
+    invert_position: false
+    state:
+      position: 72
+      state: OPEN
+      linkquality: 234
+
+  - id: sw_living_main
+    name: Asosiy chiroq
+    type: light
+    room: living
+    role: router
+    parent: coordinator
+    model: "Philips Hue / Zigbee Dimmer"
+    dimmable: true
+    state:
+      state: "ON"
+      brightness: 78
+      color_temp: 3200
+      power: 14.2
+      linkquality: 248
+
+  - id: tv_living
+    name: Televizor
+    type: tv
+    room: living
+    role: ir_bridge
+    parent: sw_living_main
+    model: "Tuya UFO-R11 (IR ko'prik)"
+    inputs: ["HDMI 1", "HDMI 2", "TV", "YouTube"]
+    state:
+      state: "ON"
+      volume: 28
+      muted: false
+      channel: 5
+      input: "YouTube"
+      linkquality: 212
+
+  - id: curtain_bedroom
+    name: Yotoqxona pardasi
+    type: cover
+    room: bedroom
+    role: router
+    parent: sw_living_main
+    model: "Tuya TS0601 Motor"
+    invert_position: false
+    state:
+      position: 35
+      state: OPEN
+      linkquality: 196
+
+  - id: sensor_bedroom
+    name: Iqlim sensori
+    type: sensor
+    room: bedroom
+    role: end_device
+    parent: curtain_bedroom
+    model: "Aqara WSDCGQ11LM"
+    history:
+      - bedroom.temperature
+      - bedroom.humidity
+    state:
+      temperature: 22.4
+      humidity: 48
+      battery: 92
+      linkquality: 184
+
+  - id: sw_kitchen
+    name: Oshxona chirog'i
+    type: light
+    room: kitchen
+    role: router
+    parent: coordinator
+    model: "Sonoff ZBMINI-L2 Dimmer"
+    dimmable: true
+    state:
+      state: "ON"
+      brightness: 64
+      color_temp: 4000
+      power: 11.4
+      linkquality: 229
+
+  - id: sw_hall
+    name: Koridor chirog'i
+    type: light
+    room: hall
+    role: router
+    parent: coordinator
+    model: "Aqara H1 Single Switch"
+    dimmable: false
+    state:
+      state: "OFF"
+      power: 0.0
+      linkquality: 242
+
+  - id: motion_hall
+    name: Harakat sensori
+    type: sensor
+    room: hall
+    role: end_device
+    parent: sw_hall
+    model: "Aqara RTCGQ11LM"
+    state:
+      occupancy: false
+      illuminance: 145
+      battery: 84
+      last_motion: "12 daq oldin"
+      linkquality: 205
+
+  - id: sensor_power
+    name: Quvvat hisoblagichi
+    type: sensor
+    room: hall
+    role: end_device
+    parent: coordinator
+    model: "Tuya PJ-1203A Clamp"
+    history:
+      - hall.power
+    state:
+      power: 342
+      voltage: 224.6
+      current: 1.52
+      energy_today: 4.86
+      linkquality: 255
+
+  - id: plug_desk
+    name: Ish stoli rozetkasi
+    type: plug
+    room: study
+    role: router
+    parent: sw_kitchen
+    model: "Sonoff S31 Lite zb"
+    state:
+      state: "ON"
+      power: 128.4
+      linkquality: 221

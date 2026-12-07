@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aqilli Uy 3.0 — Interaktiv Prevyu Studiyasi</title>
+  <style>
+    :root {
+      --bg: #050605;
+      --panel: #0e100c;
+      --panel-2: #161812;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f4f4ee;
+      --muted: #989c90;
+      --gold: #f2d24b;
+      --gold-ink: #0a0b07;
+      --good: #34d399;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 22% 16%, rgba(212, 180, 44, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 82% 84%, rgba(52, 211, 153, 0.09) 0%, transparent 45%),
+        var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+    button { font-family: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+
+    .studio {
+      display: grid;
+      grid-template-columns: 278px minmax(0, 1fr);
+      height: 100dvh;
+      width: 100%;
+    }
+    .studio.is-full {
+      grid-template-columns: 1fr;
+    }
+    .studio.is-full .sidebar { display: none; }
+
+    /* Chap boshqaruv paneli */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: rgba(11, 13, 9, 0.92);
+      backdrop-filter: blur(18px);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+    .sb-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sb-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(242, 210, 75, 0.14);
+      border: 1px solid rgba(242, 210, 75, 0.38);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .sb-title { font-size: 0.92rem; font-weight: 700; letter-spacing: -0.02em; }
+    .sb-sub { font-size: 0.65rem; color: var(--good); display: flex; align-items: center; gap: 5px; margin-top: 1px; }
+    .sb-sub i { width: 6px; height: 6px; border-radius: 50%; background: var(--good); box-shadow: 0 0 8px var(--good); display: block; }
+
+    .grp-lbl {
+      font-size: 0.61rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .seg-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .seg-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .sbtn {
+      padding: 7px 6px;
+      border-radius: 9px;
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.18s ease;
+    }
+    .sbtn:hover { color: var(--text); }
+    .sbtn.is-active {
+      background: var(--gold);
+      color: var(--gold-ink);
+      box-shadow: 0 3px 12px rgba(242, 210, 75, 0.3);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .qbtn {
+      padding: 8px 9px;
+      border-radius: 11px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: var(--text);
+      text-align: left;
+      transition: border-color 0.16s, background 0.16s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .qbtn:hover { border-color: rgba(242, 210, 75, 0.45); background: #1c1f16; }
+    .qbtn.is-gold {
+      background: rgba(242, 210, 75, 0.14);
+      border-color: rgba(242, 210, 75, 0.4);
+      color: #fde68a;
+    }
+    .qbtn.is-danger {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.34);
+      color: #fda4af;
+    }
+    .sb-note {
+      margin-top: auto;
+      font-size: 0.62rem;
+      color: var(--muted);
+      line-height: 1.45;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+    }
+    .sb-note strong { color: var(--text); }
+
+    /* O'ng sahna */
+    .stage {
+      position: relative;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      overflow: hidden;
+    }
+    .studio.is-full .stage { padding: 0; }
+
+    /* Suzuvchi qaytish tugmasi (Desktop to'liq rejimda) */
+    .float-bar {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(12, 14, 10, 0.9);
+      border: 1px solid rgba(242, 210, 75, 0.35);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+    .studio.is-full .float-bar { display: flex; }
+    .fbtn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .fbtn.is-gold { background: var(--gold); color: var(--gold-ink); }
+
+    /* iPhone 16 Pro Titanium Ramkasi */
+    .phone-wrap {
+      padding: 11px;
+      border-radius: 52px;
+      background: linear-gradient(145deg, #3c3a32 0%, #1c1b17 48%, #2e2d26 100%);
+      box-shadow:
+        0 32px 80px rgba(0, 0, 0, 0.82),
+        0 0 0 1px rgba(255, 255, 255, 0.14),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.7);
+      max-height: calc(100dvh - 24px);
+      display: flex;
+    }
+    .phone-screen {
+      position: relative;
+      width: 390px;
+      height: min(820px, calc(100dvh - 46px));
+      border-radius: 42px;
+      overflow: hidden;
+      background: #050605;
+    }
+    .phone-screen.is-blue { background: #03060c; }
+    .phone-screen.is-light { background: #ebede8; }
+
+    .phone-statusbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 38px;
+      padding: 0 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #f4f4ee;
+      z-index: 19;
+      pointer-events: none;
+    }
+    .phone-screen.is-light .phone-statusbar { color: #121510; }
+    .phone-status-icons { display: inline-flex; align-items: center; gap: 6px; }
+    .dynamic-island {
+      position: absolute;
+      top: 9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 102px;
+      height: 25px;
+      border-radius: 999px;
+      background: #000;
+      z-index: 20;
+      pointer-events: none;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    .phone-screen iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      padding-top: 36px;
+      background: transparent;
+    }
+
+    /* Desktop to'liq oyna ko'rinishi */
+    .studio.is-full .phone-wrap {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+    }
+    .studio.is-full .phone-screen {
+      width: 100vw;
+      height: 100dvh;
+      border-radius: 0;
+    }
+    .studio.is-full .phone-screen iframe { padding-top: 0; }
+    .studio.is-full .dynamic-island,
+    .studio.is-full .phone-statusbar { display: none; }
+
+    /* Kichik ekran / telefonlarda avtomatik to'liq ekran */
+    @media (max-width: 780px) {
+      .studio { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .stage { padding: 0; }
+      .phone-wrap { padding: 0; border-radius: 0; background: none; box-shadow: none; width: 100%; height: 100dvh; max-height: none; }
+      .phone-screen { width: 100%; height: 100dvh; border-radius: 0; }
+      .phone-screen iframe { padding-top: 0; }
+      .dynamic-island, .phone-statusbar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio" id="studio">
+    <aside class="sidebar">
+      <div class="sb-head">
+        <div class="sb-logo">
+          <svg viewBox="0 0 28 28" width="18" height="18" fill="none">
+            <path d="M14 2.5L24.5 8.5V19.5L14 25.5L3.5 19.5V8.5L14 2.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M9.5 15L14 11L18.5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="14" cy="18" r="1.6" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="sb-title">Aqilli Uy 3.0</div>
+          <div class="sb-sub"><i></i>Real WebSocket + SQLite</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="grp-lbl">Ekran ko‘rinishi</div>
+        <div class="seg-2">
+          <button type="button" class="sbtn is-active" data-view="mobile">Mobil 390px</button>
+          <button type="button" class="sbtn" data-view="desktop">Desktop 3D</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="grp-lbl">Mavzu palitrasi</div>
+        <div class="seg-3">
+          <button type="button" class="sbtn is-active" data-theme-pick="gold">Oltin</button>
+          <button type="button" class="sbtn" data-theme-pick="blue">Moviy</button>
+          <button type="button" class="sbtn" data-theme-pick="light">Tong</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="grp-lbl">Ekranlar</div>
+        <div class="grid-2">
+          <button type="button" class="qbtn" data-send="tab:home">⌂ Bosh sahifa</button>
+          <button type="button" class="qbtn" data-send="roomsView:list">▦ Xonalar (5)</button>
+          <button type="button" class="qbtn" data-send="roomsView:scenes">✦ Ssenariylar</button>
+          <button type="button" class="qbtn" data-send="tab:stats">⚡ Energiya</button>
+          <button type="button" class="qbtn" data-send="tab:ai">◈ AI Chat</button>
+          <button type="button" class="qbtn is-gold" data-send="voice:true">◉ AI Ovoz Orbi</button>
+          <button type="button" class="qbtn" data-send="secView:shield">✓ Xavfsizlik</button>
+          <button type="button" class="qbtn" data-send="secView:mesh">◎ Zigbee Mesh</button>
+          <button type="button" class="qbtn" data-send="secView:log">≡ Jurnal</button>
+          <button type="button" class="qbtn" data-send="sheet:settings">⚙ Sozlamalar</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="grp-lbl">Interaktiv panellar</div>
+        <div class="grid-2">
+          <button type="button" class="qbtn is-gold" data-send="sheet:sw_living_main">☀ Yoritish 3D</button>
+          <button type="button" class="qbtn" data-send="sheet:curtain_living">▯ Parda 3D</button>
+          <button type="button" class="qbtn" data-send="sheet:tv_living">▶ TV IR Pult</button>
+          <button type="button" class="qbtn" data-send="permit:true">◌ Permit Join</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="grp-lbl">Jonli sinovlar</div>
+        <div class="grid-2">
+          <button type="button" class="qbtn" data-send="scene:cinema">▶ Kino rejimi</button>
+          <button type="button" class="qbtn is-danger" data-send="motion:true">! Harakat testi</button>
+          <button type="button" class="qbtn" data-chat="pardani yop va chiroqni o'chir">AI: 2 buyruq</button>
+          <button type="button" class="qbtn" data-chat="пардани ярмига оч">AI: Kirill 50%</button>
+        </div>
+      </div>
+
+      <div class="sb-note">
+        <strong>Desktop 3D</strong> ni bosing — chap oltin panel, 3D izometrik villa (5 ta xona nuqtasi), jonli interyer foto va 3D quyoshli iqlim kartasi ochiladi.
+      </div>
+    </aside>
+
+    <main class="stage">
+      <div class="phone-wrap">
+        <div class="phone-screen" id="phone-screen">
+          <div class="phone-statusbar" aria-hidden="true">
+            <span>9:41</span>
+            <span class="phone-status-icons">
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><rect x="0" y="7" width="2.6" height="4" rx="0.8"/><rect x="4" y="5" width="2.6" height="6" rx="0.8"/><rect x="8" y="2.5" width="2.6" height="8.5" rx="0.8"/><rect x="12" y="0" width="2.6" height="11" rx="0.8"/></svg>
+              <svg width="14" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a9.8 9.8 0 0 1 13 0"/><path d="M4.2 7a6 6 0 0 1 7.6 0"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg width="22" height="11" viewBox="0 0 24 12" fill="none"><rect x="1" y="1.5" width="19" height="9" rx="2.5" stroke="currentColor" stroke-width="1.3"/><rect x="3" y="3.5" width="14" height="5" rx="1.2" fill="currentColor"/><rect x="21" y="4" width="2" height="4" rx="0.8" fill="currentColor"/></svg>
+            </span>
+          </div>
+          <div class="dynamic-island"></div>
+          <iframe id="app-frame" src="/app" title="Aqilli Uy 3.0 ilovasi"></iframe>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="float-bar">
+    <button type="button" class="fbtn is-gold" id="back-mobile-btn">← Mobil 390px</button>
+    <button type="button" class="fbtn" data-theme-pick="gold">Oltin</button>
+    <button type="button" class="fbtn" data-theme-pick="blue">Moviy</button>
+    <button type="button" class="fbtn" data-theme-pick="light">Tong</button>
+    <button type="button" class="fbtn" data-send="voice:true">AI Orb</button>
+  </div>
+
+  <script>
+    (function () {
+      var studio = document.getElementById('studio');
+      var screen = document.getElementById('phone-screen');
+      var frame = document.getElementById('app-frame');
+
+      function post(aqAction, value) {
+        if (frame && frame.contentWindow) {
+          frame.contentWindow.postMessage({ aqAction: aqAction, value: value }, '*');
+        }
+      }
+
+      function setView(v) {
+        studio.classList.toggle('is-full', v === 'desktop');
+        document.querySelectorAll('[data-view]').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-view') === v);
+        });
+      }
+
+      function syncThemeUi(t) {
+        screen.classList.remove('is-blue', 'is-light');
+        if (t === 'blue') screen.classList.add('is-blue');
+        if (t === 'light') screen.classList.add('is-light');
+        document.querySelectorAll('[data-theme-pick]').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-theme-pick') === t);
+        });
+      }
+
+      document.querySelectorAll('[data-view]').forEach(function (b) {
+        b.addEventListener('click', function () { setView(b.getAttribute('data-view')); });
+      });
+      document.getElementById('back-mobile-btn').addEventListener('click', function () { setView('mobile'); });
+
+      document.querySelectorAll('[data-theme-pick]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = b.getAttribute('data-theme-pick');
+          syncThemeUi(t);
+          post('theme', t);
+        });
+      });
+
+      document.querySelectorAll('[data-send]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var parts = b.getAttribute('data-send').split(':');
+          var val = parts[1] === 'true' ? true : (parts[1] === 'false' ? false : parts[1]);
+          post(parts[0], val);
+        });
+      });
+
+      document.querySelectorAll('[data-chat]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          post('chat', b.getAttribute('data-chat'));
+        });
+      });
+
+      window.addEventListener('message', function (ev) {
+        if (ev.data && ev.data.aqThemeChanged) {
+          syncThemeUi(ev.data.aqThemeChanged);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
